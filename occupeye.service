@@ -1,0 +1,16 @@
+[Unit]
+Description=OccupEye - occupancy counter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Change "pi" and the paths if your username / folder differ
+User=pi
+WorkingDirectory=/home/pi/OccupEye
+ExecStart=/home/pi/OccupEye/venv/bin/python app.py
+Restart=always
+RestartSec=5
+# Environment=OCCUPEYE_ADMIN_KEY=choose-a-password
+
+[Install]
+WantedBy=multi-user.target

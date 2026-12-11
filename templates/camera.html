@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OccupEye - Camera</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,sans-serif; background:#0f1117; color:#e8e8e8; min-height:100vh;
+           padding:24px 16px; display:flex; flex-direction:column; align-items:center; }
+    h1 { font-size:1.3rem; font-weight:500; margin-bottom:16px; }
+    img { width:100%; max-width:820px; border-radius:10px; background:#000; }
+    .stats { display:flex; gap:24px; flex-wrap:wrap; margin-top:14px; font-size:.9rem; color:#aab; }
+    .stats b { color:#fff; font-weight:600; }
+    .adm { margin-top:18px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { background:#1a1d27; color:#e8e8e8; border:1px solid #2a2d3a; padding:8px 14px;
+             border-radius:8px; cursor:pointer; font-size:.9rem; }
+    button:hover { border-color:#4a4d5a; }
+    input { background:#1a1d27; color:#e8e8e8; border:1px solid #2a2d3a; padding:8px; border-radius:8px; width:130px; }
+    a { color:#7aa2ff; margin-top:16px; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <h1>OccupEye - camera preview</h1>
+  <img src="/video_feed" alt="Live camera with bounding boxes">
+  <div class="stats">
+    <span>Occupancy <b id="occ">–</b></span>
+    <span>People in frame <b id="inf">–</b></span>
+    <span>FPS <b id="fps">–</b></span>
+    <span>LED panel <b id="led">–</b></span>
+  </div>
+  <div class="adm">
+    <button onclick="adj(-1)">−1</button>
+    <button onclick="adj(1)">+1</button>
+    <button onclick="resetAll()">Reset to 0</button>
+    <input id="key" type="password" placeholder="Admin key (if set)">
+  </div>
+  <a href="/">← Back to dashboard</a>
+
+  <script>
+    function hdr() { const k = document.getElementById("key").value;
+      const h = {"Content-Type":"application/json"}; if (k) h["X-Admin-Key"] = k; return h; }
+    async function adj(n) { await fetch("/api/adjust",{method:"POST",headers:hdr(),body:JSON.stringify({delta:n})}); poll(); }
+    async function resetAll() { if (confirm("Reset occupancy and totals to 0?"))
+      { await fetch("/api/reset",{method:"POST",headers:hdr()}); poll(); } }
+    async function poll() {
+      try {
+        const d = await (await fetch("/api/count",{cache:"no-store"})).json();
+        occ.textContent = d.count; inf.textContent = d.people_in_frame;
+        fps.textContent = d.fps; led.textContent = d.led_connected ? "connected" : "not connected";
+      } catch(e) {}
+    }
+    poll(); setInterval(poll, 1500);
+  </script>
+</body>
+</html>

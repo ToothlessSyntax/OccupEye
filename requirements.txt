@@ -1,0 +1,5 @@
+flask>=3.0
+numpy
+onnxruntime
+pyserial
+# opencv and picamera2 come from apt (python3-opencv, python3-picamera2); see setup_pi.sh
